@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>images/logo.png</file>
+        <file>images/63036c462375ad17866f216d.png</file>
+        <file>images/PixPin_2026-03-08_21-11-09.png</file>
+        <file>images/PixPin_2026-03-08_21-12-38.png</file>
+    </qresource>
+</RCC>

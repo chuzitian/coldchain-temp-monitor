@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AlarmWidget</class>
+ <widget class="QWidget" name="AlarmWidget">
+  <layout class="QVBoxLayout">
+   <item><layout class="QHBoxLayout">
+    <item><widget class="QLabel" name="labelStart"><property name="text"><string>开始:</string></property></widget></item>
+    <item><widget class="QDateTimeEdit" name="dateTimeEditStart"/></item>
+    <item><widget class="QLabel" name="labelEnd"><property name="text"><string>结束:</string></property></widget></item>
+    <item><widget class="QDateTimeEdit" name="dateTimeEditEnd"/></item>
+    <item><widget class="QPushButton" name="pushButtonQuery"><property name="text"><string>查询</string></property></widget></item>
+   </layout></item>
+   <item><widget class="QTableWidget" name="tableWidget"/></item>
+  </layout>
+ </widget>
+</ui>

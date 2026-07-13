@@ -1,0 +1,12 @@
+如何添加图片到 Qt 项目
+========================
+
+1. 将图片文件（.png、.jpg 等）复制到此 images 文件夹
+
+2. 编辑 resources/resources.qrc，在 <qresource> 内添加：
+   <file>images/你的图片名.png</file>
+
+3. 在代码中使用（路径以 :/ 开头）：
+   QPixmap pix(":/images/logo.png");
+   或
+   label->setPixmap(QPixmap(":/images/logo.png"));

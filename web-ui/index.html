@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>温度监控面板</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    .card {
+      width: min(92vw, 520px);
+      border-radius: 14px;
+      padding: 18px 18px 14px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .status {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .row {
+      margin: 10px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>STM32 温度监控</h1>
+    <p class="status" id="status">状态：等待数据...</p>
+    <div class="row" id="line1">id:1,temp: --.-</div>
+    <div class="row" id="line2">id:2,temp: --.-</div>
+    <div class="hint">
+      默认读取接口：<code>http://127.0.0.1:8080/api/temp</code><br />
+      返回示例：<code>{"id1":1,"temp1":25.5,"id2":2,"temp2":26.0}</code>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8080/api/temp";
+    const line1 = document.getElementById("line1");
+    const line2 = document.getElementById("line2");
+    const statusEl = document.getElementById("status");
+
+    function safeTemp(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n.toFixed(1) : "--.-";
+    }
+
+    async function refreshData() {
+      try {
+        const res = await fetch(API_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const d = await res.json();
+
+        const id1 = d.id1 ?? 1;
+        const id2 = d.id2 ?? 2;
+        line1.textContent = `id:${id1},temp: ${safeTemp(d.temp1)}`;
+        line2.textContent = `id:${id2},temp: ${safeTemp(d.temp2)}`;
+        statusEl.innerHTML = `状态：<span class="ok">在线</span>（${new Date().toLocaleTimeString()}）`;
+      } catch (e) {
+        statusEl.innerHTML = `状态：<span class="warn">离线</span>（${new Date().toLocaleTimeString()}）`;
+      }
+    }
+
+    refreshData();
+    setInterval(refreshData, 1000);
+  </script>
+</body>
+</html>

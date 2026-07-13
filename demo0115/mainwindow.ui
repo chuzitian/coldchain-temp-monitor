@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1200</width><height>750</height></rect></property>
+  <property name="windowTitle"><string>冷链温控监测系统</string></property>
+  <property name="styleSheet"><string>QMainWindow { background-color: #f5f6fa; }
+QWidget#headerWidget { background-color: white; border-bottom: 1px solid #e0e0e0; }
+QWidget#sidebarWidget { background-color: #2c3e50; min-width: 200px; max-width: 320px; }
+QPushButton#btnComm, #btnDevice, #btnRealtime, #btnHistory, #btnAlarm, #btnReport, #btnUserManage {
+    text-align: left; padding: 14px 18px; font-size: 16px; color: #ecf0f1;
+    background: transparent; border: none; border-left: 3px solid transparent;
+}
+QPushButton#btnComm:hover, #btnDevice:hover, #btnRealtime:hover, #btnHistory:hover, #btnAlarm:hover, #btnReport:hover, #btnUserManage:hover {
+    background-color: #34495e; color: white;
+}
+QPushButton#btnComm:checked, #btnDevice:checked, #btnRealtime:checked, #btnHistory:checked, #btnAlarm:checked, #btnReport:checked, #btnUserManage:checked {
+    background-color: #3498db; border-left-color: white;
+}
+QPushButton#btnLogout { background-color: #e74c3c; color: white; padding: 6px 16px; border-radius: 4px; }
+QPushButton#btnLogout:hover { background-color: #c0392b; }
+</string></property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="mainLayout">
+    <property name="spacing">0</property>
+    <property name="leftMargin">0</property>
+    <property name="topMargin">0</property>
+    <property name="rightMargin">0</property>
+    <property name="bottomMargin">0</property>
+    <item>
+     <widget class="QWidget" name="headerWidget" native="true">
+      <property name="objectName"><string>headerWidget</string></property>
+      <property name="minimumHeight">56</property>
+      <property name="maximumHeight">56</property>
+      <layout class="QHBoxLayout" name="headerLayout">
+       <property name="leftMargin">16</property>
+       <property name="topMargin">0</property>
+       <property name="rightMargin">16</property>
+       <property name="bottomMargin">0</property>
+       <item>
+        <widget class="QLabel" name="labelSystemName">
+         <property name="text"><string>冷链温控监测系统</string></property>
+         <property name="styleSheet"><string>font-size: 18px; font-weight: bold; color: #2c3e50;</string></property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="headerSpacer">
+         <property name="orientation">Qt::Horizontal</property>
+         <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelDateTime">
+         <property name="text"><string>2025-03-07 16:00:00</string></property>
+         <property name="styleSheet"><string>font-size: 14px; color: #7f8c8d;</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="pushButtonTheme">
+         <property name="text"><string>暗夜模式</string></property>
+         <property name="checkable"><bool>true</bool></property>
+         <property name="minimumHeight"><number>30</number></property>
+         <property name="styleSheet"><string>padding: 4px 12px; border: 1px solid #d0d7de; border-radius: 6px; background: #ffffff; color: #2c3e50;</string></property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="headerSpacer2">
+         <property name="orientation">Qt::Horizontal</property>
+         <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelAvatar">
+         <property name="minimumSize"><size><width>32</width><height>32</height></size></property>
+         <property name="maximumSize"><size><width>32</width><height>32</height></size></property>
+         <property name="styleSheet"><string>background-color: #3498db; border-radius: 16px; color: white; font-weight: bold;</string></property>
+         <property name="text"><string>A</string></property>
+         <property name="alignment">Qt::AlignCenter</property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelUserName">
+         <property name="text"><string>Admin</string></property>
+         <property name="styleSheet"><string>font-size: 14px; color: #2c3e50;</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="pushButtonLogout">
+         <property name="text"><string>退出登录</string></property>
+         <property name="objectName"><string>btnLogout</string></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="contentWidget" native="true">
+      <layout class="QHBoxLayout" name="contentLayout">
+       <property name="spacing">0</property>
+       <property name="leftMargin">0</property>
+       <property name="topMargin">0</property>
+       <property name="rightMargin">0</property>
+       <property name="bottomMargin">0</property>
+       <item>
+        <widget class="QWidget" name="sidebarWidget" native="true">
+         <property name="objectName"><string>sidebarWidget</string></property>
+         <layout class="QVBoxLayout" name="sidebarLayout">
+          <property name="spacing">4</property>
+          <property name="leftMargin">8</property>
+          <property name="topMargin">16</property>
+          <property name="rightMargin">8</property>
+          <property name="bottomMargin">16</property>
+          <item>
+           <widget class="QPushButton" name="pushButtonComm">
+            <property name="text"><string>通信配置</string></property>
+            <property name="checkable">true</property>
+            <property name="objectName"><string>btnComm</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButtonDevice">
+            <property name="text"><string>设备管理</string></property>
+            <property name="checkable">true</property>
+            <property name="objectName"><string>btnDevice</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButtonRealtime">
+            <property name="text"><string>实时监控</string></property>
+            <property name="checkable">true</property>
+            <property name="objectName"><string>btnRealtime</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButtonHistory">
+            <property name="text"><string>历史查询</string></property>
+            <property name="checkable">true</property>
+            <property name="objectName"><string>btnHistory</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButtonAlarm">
+            <property name="text"><string>报警记录</string></property>
+            <property name="checkable">true</property>
+            <property name="objectName"><string>btnAlarm</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButtonReport">
+            <property name="text"><string>报表统计</string></property>
+            <property name="checkable">true</property>
+            <property name="objectName"><string>btnReport</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButtonUserManage">
+            <property name="text">
+             <string>用户管理</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+            <property name="objectName">
+             <string>btnUserManage</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="sidebarSpacer">
+            <property name="orientation">Qt::Vertical</property>
+            <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QStackedWidget" name="stackedWidget">
+         <property name="minimumWidth">400</property>
+         <property name="styleSheet"><string>QStackedWidget { background-color: white; border-radius: 4px; margin: 8px; }</string></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+
+   </layout>
+  </widget>
+ </widget>
+</ui>

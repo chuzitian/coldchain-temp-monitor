@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ReportWidget</class>
+ <widget class="QWidget" name="ReportWidget">
+  <layout class="QVBoxLayout">
+   <item><layout class="QHBoxLayout">
+    <item><widget class="QLabel" name="labelStart"><property name="text"><string>开始:</string></property></widget></item>
+    <item><widget class="QDateTimeEdit" name="dateTimeEditStart"/></item>
+    <item><widget class="QLabel" name="labelEnd"><property name="text"><string>结束:</string></property></widget></item>
+    <item><widget class="QDateTimeEdit" name="dateTimeEditEnd"/></item>
+    <item><widget class="QPushButton" name="pushButtonQuery"><property name="text"><string>统计</string></property></widget></item>
+    <item><widget class="QPushButton" name="pushButtonExport"><property name="text"><string>导出</string></property></widget></item>
+   </layout></item>
+   <item><widget class="QTableWidget" name="tableStats"/></item>
+  </layout>
+ </widget>
+</ui>

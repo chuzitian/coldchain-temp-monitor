@@ -1,0 +1,122 @@
+---
+alwaysApply: true
+---
+
+# 冷链监控系统（STM32 + Qt 5.14.2 MinGW 32-bit）毕设规则
+## 核心约定
+1. 项目名称：ColdChainMonitor
+2. Qt 版本：5.14.2 MinGW 32-bit，必须添加 serialport/sql/charts/network 模块（新增network）
+3. 项目结构：严格遵循以下目录组织（毕设精简版）
+4. 编码规范：变量驼峰命名，成员变量加 m_ 前缀，常量全大写，函数注释用 Doxygen 格式
+5. 通信模式：支持串口（UART 115200 8N1）+ WiFi（TCP Client，IP 192.168.1.100:8080）双模式，数据帧格式统一
+
+## 项目目录结构（强制遵循）
+ColdChainMonitor/
+├── ColdChainMonitor.pro # 工程文件（必须包含 serialport/sql/charts/widgets/network 模块）
+├── main.cpp # 程序入口：启动登录对话框，进入主窗口，设置 Qt 5.14.2 高DPI适配
+├── common/ # 通用常量与工具
+│   ├── constants.h # 全局常量（帧头0xAA、帧尾0x55、报警类型枚举、温度阈值、WiFi参数）
+│   ├── global.h # 全局变量引用（当前用户、全局数据缓存实例、当前通信模式）
+│   └── utils.h/cpp # 工具函数（CRC校验、时间转换、密码加密、数据格式转换）
+├── database/ # 数据库管理
+│   ├── databasemanager.h/cpp # 单例类：初始化SQLite、创建表、增删改查接口
+│   └── sql/ # 可选：SQL语句常量（如 CREATE_TABLE_SQL.h）
+├── communication/ # 串口+WiFi 通信层（统一接口）
+│   ├── serialportmanager.h/cpp # 保留：串口管理，继承AbstractCommManager
++│   ├── wifimanager.h/cpp # 新增：WiFi通信管理（TCP Client），继承AbstractCommManager
++│   ├── abstractcommmanager.h # 新增：通信抽象接口（统一串口/WiFi接口）
++│   ├── communicationmanager.h/cpp # 新增：通信统一管理（切换串口/WiFi）
+│   ├── dataparser.h/cpp # 保留：解析STM32帧数据，转换为DeviceStatus结构体（逻辑不变）
+│   └── protocol.h # 协议定义：帧格式、数据长度、校验方式，补充WiFi端口/IP/超时
+├── models/ # 数据模型（合并业务+数据库模型）
+│   ├── devicestatus.h/cpp # 设备状态结构体（设备ID、温度、时间、在线状态、报警标志）
+│   ├── realtimedatacache.h/cpp # 实时数据缓存单例，QMutex保证线程安全
++│   ├── commconfigmodel.h/cpp # 新增：通信配置模型（串口号/波特率/WiFi IP/端口）
+│   ├── devicemodel.h/cpp # 设备数据模型（映射数据库device表）
+│   ├── temperaturemodel.h/cpp # 温度数据模型（映射数据库temperature表）
+│   └── usermodel.h/cpp # 用户数据模型（映射数据库user表）
+├── widgets/ # 主界面组件
+│   ├── loginwidget.h/cpp/ui # 登录对话框：账号密码验证、权限判断
+│   ├── deviceinfowidget.h/cpp/ui # 设备管理：增删改查设备信息
++│   ├── commconfigwidget.h/cpp/ui # 新增：通信配置界面（切换串口/WiFi，设置参数）
+│   ├── realtimemonitorwidget.h/cpp/ui # 实时监控：显示设备列表、温度、在线/报警状态
+│   ├── historyquerywidget.h/cpp/ui # 历史查询：条件筛选、温度曲线、统计按钮
+│   ├── alarmwidget.h/cpp/ui # 报警记录：显示超阈值、离线报警
+│   └── reportwidget.h/cpp/ui # 报表统计：按日/周/月统计温度、报警次数
+├── dialogs/ # 独立对话框
+│   ├── devicedialog.h/cpp/ui # 添加/编辑设备：复用为修改阈值对话框
+│   └── thresholddialog.h/cpp/ui # 温度阈值设置：关联设备模型
+├── charts/ # 图表封装
+│   ├── temperaturechart.h/cpp # 温度曲线：封装QChartView，支持实时更新、历史回放
+│   └── statisticchart.h/cpp # 统计柱状图：显示报警次数、平均温度
+├── controllers/ # 业务逻辑控制器
+│   ├── maincontroller.h/cpp # 主控制器：协调通信、缓存、数据库、UI更新（通信层无感知）
+│   └── permissioncontroller.h/cpp # 权限控制器：检查用户操作权限（管理员/普通用户）
+├── mainwindow.h/cpp/ui # 主窗口：菜单栏、工具栏、中心堆叠窗口、状态栏（新增通信状态显示）
+└── resources/ # 资源文件
+    ├── styles.qss # 全局样式表：统一按钮、标签、表格样式
+    └── images/ # 图标：online.png、offline.png、alarm.png、logo.png、wifi.png、serial.png
+
+## 核心编码规范
+### 1. 通信层（communication/）
+#### 1.1 抽象通信接口（AbstractCommManager）
+- 所有通信类必须继承 AbstractCommManager，实现统一接口：open()/close()/sendData()/isOpen()；
+- 统一信号：dataReceived(QByteArray)、statusChanged(QString)、errorOccurred(QString)；
+- 禁止在通信类中直接处理业务逻辑，仅负责数据收发。
+
+#### 1.2 串口通信（SerialPortManager）
+- 继承 AbstractCommManager + QObject，通过 moveToThread 运行在子线程，禁止继承 QThread；
+- 串口参数：波特率115200、8N1、无流控、超时1000ms；
+- 串口错误处理：使用 QSerialPort::errorOccurred 信号，弹窗+状态栏提示。
+
+#### 1.3 WiFi通信（WiFiManager）
+- 继承 AbstractCommManager + QObject，基于 QTcpSocket 实现 TCP Client；
+- WiFi参数：默认IP 192.168.1.100、端口8080、连接超时5000ms、重连间隔3000ms；
+- 核心逻辑：
+  - 连接：connectToHost() + waitForConnected() 超时处理；
+  - 断开：disconnectFromHost()，触发 statusChanged 信号；
+  - 接收：readyRead() 信号读取数据，转发 dataReceived 信号；
+  - 错误：errorOccurred 信号捕获连接失败/断开，自动尝试重连（可选）。
+
+#### 1.4 通信统一管理（CommunicationManager）
+- 单例类，提供 switchCommType(CommType) 切换串口/WiFi；
+- 转发所有通信操作：openComm()/closeComm()/sendCommData()；
+- 上层（MainController）仅与 CommunicationManager 交互，无需感知底层通信类型。
+
+### 2. 数据库（database/）
+- 使用 SQLite 数据库（Qt 5.14.2 内置，无需额外安装）；
+- DatabaseManager 为单例类，提供 `getInstance()` 方法，所有数据库操作通过此类完成；
+- 数据库表设计：
+  - device（设备ID、名称、阈值、串口号、WiFi IP、WiFi端口）（新增WiFi字段）
+  - temperature（设备ID、温度、时间、通信方式）（新增通信方式字段）
+  - user（账号、密码、权限）
+  - alarm（设备ID、类型、时间）
+
+### 3. 界面（widgets/ + mainwindow/）
+- 主窗口使用 QStackedWidget 切换不同功能界面（登录/通信配置/监控/查询/报表）；
+- 通信配置界面（CommConfigWidget）：
+  - 下拉框切换通信方式（串口/WiFi）；
+  - 串口模式：串口号下拉框 + 波特率下拉框 + 打开/关闭按钮；
+  - WiFi模式：IP输入框 + 端口输入框 + 连接/断开按钮；
+- 状态栏：实时显示「当前通信方式 + 连接状态」（如：WiFi - 已连接 192.168.1.100:8080）；
+- 所有 UI 更新必须在主线程完成，子线程通过信号槽传递数据；
+- 样式统一：通过 resources/styles.qss 设置全局样式，禁止在代码中硬编码样式。
+
+### 4. 业务逻辑（controllers/）
+- MainController 作为核心，仅依赖 CommunicationManager 抽象接口：
+  接收通信数据→解析→更新缓存→写入数据库→触发UI更新→判断报警；
+- 报警逻辑：温度超阈值/设备离线时，更新 AlarmType 枚举，触发界面红色提示+声音提醒（可选）；
+- 通信切换：用户在 CommConfigWidget 切换模式后，MainController 无需修改代码，自动适配。
+
+### 5. 通用常量补充（common/constants.h）
+```cpp
+// 通信类型枚举
+enum class CommType {
+    SerialPort, // 串口
+    WiFi        // WiFi
+};
+// WiFi常量
+const QString WIFI_DEFAULT_IP = "192.168.1.100";
+const quint16 WIFI_DEFAULT_PORT = 8080;
+const int WIFI_CONNECT_TIMEOUT = 5000;
+const int WIFI_RECONNECT_INTERVAL = 3000;
